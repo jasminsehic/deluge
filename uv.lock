@@ -848,6 +848,7 @@ dev = [
     { name = "sphinxcontrib-spelling" },
     { name = "tox", version = "4.65.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "tox", version = "4.67.15", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "websockets", version = "16.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
 ]
 docs = [
     { name = "myst-parser" },
@@ -868,6 +869,7 @@ tests = [
     { name = "pytest-rerunfailures" },
     { name = "pytest-twisted" },
     { name = "setuptools" },
+    { name = "websockets", version = "16.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
 ]
 
 [package.metadata]
@@ -906,6 +908,7 @@ dev = [
     { name = "sphinx-rtd-theme", specifier = "==2.0.*" },
     { name = "sphinxcontrib-spelling", specifier = "==8.0.*" },
     { name = "tox" },
+    { name = "websockets", marker = "python_full_version < '3.11'", specifier = "==16.1.1" },
 ]
 docs = [
     { name = "myst-parser", specifier = "==2.0.*" },
@@ -923,6 +926,7 @@ tests = [
     { name = "pytest-rerunfailures" },
     { name = "pytest-twisted" },
     { name = "setuptools" },
+    { name = "websockets", marker = "python_full_version < '3.11'", specifier = "==16.1.1" },
 ]
 
 [[package]]

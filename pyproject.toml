@@ -72,6 +72,7 @@ tests = [
     "pytest-rerunfailures",
     "pre-commit",
     "setuptools",
+    "websockets==16.1.1; python_version < '3.11'",
 ]
 docs = [
     "sphinx==7.2.*",
