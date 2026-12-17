@@ -138,6 +138,13 @@ jobs:
           uv run python -c 'import libtorrent as lt; print(lt.__version__)';
           uv run pytest -v -m "not (todo or gtkui or security or internet)" deluge
 
-      - name: Verify WSS offers and real WebRTC piece transfers
+      - name: Verify WSS tracker persistence and RTC integration
         if: startsWith(matrix.libtorrent, '2.1.')
-        run: uv run pytest -v deluge/tests/test_webtorrent.py
+        shell: bash
+        run: |
+          # Keep the RTC integration scenarios in separate processes. The
+          # native libdatachannel worker pool outlives individual sessions on
+          # some platforms, so one scenario must not starve the next.
+          uv run pytest -v deluge/tests/test_webtorrent.py -k 'not test_wss_rtc_peer_visible_between_two_leechers and not test_wss_discovers_rtc_peer_and_transfers_verified_pieces'
+          uv run pytest -v deluge/tests/test_webtorrent.py::TestWebTorrent::test_wss_discovers_rtc_peer_and_transfers_verified_pieces
+          uv run pytest -v deluge/tests/test_webtorrent.py::TestWebTorrent::test_wss_rtc_peer_visible_between_two_leechers
