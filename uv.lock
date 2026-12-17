@@ -908,7 +908,7 @@ dev = [
     { name = "sphinx-rtd-theme", specifier = "==2.0.*" },
     { name = "sphinxcontrib-spelling", specifier = "==8.0.*" },
     { name = "tox" },
-    { name = "websockets", marker = "python_version < '3.11'", specifier = "==16.1.1" },
+    { name = "websockets", specifier = "==16.1.1" },
 ]
 docs = [
     { name = "myst-parser", specifier = "==2.0.*" },
@@ -926,7 +926,7 @@ tests = [
     { name = "pytest-rerunfailures" },
     { name = "pytest-twisted" },
     { name = "setuptools" },
-    { name = "websockets", marker = "python_version < '3.11'", specifier = "==16.1.1" },
+    { name = "websockets", specifier = "==16.1.1" },
 ]
 
 [[package]]
