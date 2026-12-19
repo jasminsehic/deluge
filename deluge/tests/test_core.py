@@ -404,17 +404,22 @@ class TestCore(BaseTestCase):
             'webtorrent_stun_server', 'stun.example:3478'
         )
 
-    def test_webtorrent_stun_server_unsupported(self, caplog):
+    def test_webtorrent_stun_server_unsupported(self):
         session = mock.Mock()
         session.get_settings.return_value = {}
-        with mock.patch.object(self.core, 'session', session), mock.patch.object(
-            self.core, 'apply_session_setting'
-        ) as apply_setting:
+        with (
+            mock.patch.object(self.core, 'session', session),
+            mock.patch.object(self.core, 'apply_session_setting') as apply_setting,
+            mock.patch('deluge.core.preferencesmanager.log.warning') as warning,
+        ):
             self.core.preferencesmanager._on_set_webtorrent_stun_server(
                 'webtorrent_stun_server', 'stun.example:3478'
             )
         apply_setting.assert_not_called()
-        assert 'does not support WebTorrent setting' in caplog.text
+        warning.assert_called_once_with(
+            'Libtorrent does not support WebTorrent setting %s',
+            'webtorrent_stun_server',
+        )
 
     def test_get_session_status(self):
         status = self.core.get_session_status(
