@@ -1433,6 +1433,10 @@ class Torrent:
         if filedump is None:
             atp = lt.add_torrent_params()
             atp.ti = self.torrent_info
+            trackers = self.handle.trackers()
+            atp.trackers = [tracker['url'] for tracker in trackers]
+            atp.tracker_tiers = [tracker['tier'] for tracker in trackers]
+            atp.url_seeds = self.handle.url_seeds()
             filedump = lt.bencode(lt.write_torrent_file(atp))
 
         write_file(filepath, filedump)
