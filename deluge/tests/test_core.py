@@ -8,6 +8,8 @@ import os
 from base64 import b64encode
 from hashlib import sha1 as sha
 
+from unittest import mock
+
 import pytest
 import pytest_twisted
 from twisted.internet import defer, reactor, task
