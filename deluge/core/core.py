@@ -119,10 +119,14 @@ class Core(component.Component):
             'peer_fingerprint': peer_id,
             'user_agent': user_agent,
         }
-        self.session = lt.session(settings_pack, flags=0)
-
-        # Load the settings, if available.
-        self._load_session_state()
+        params = self._load_session_state()
+        if params is not None:
+            saved_settings = params.settings
+            saved_settings.update(settings_pack)
+            params.settings = saved_settings
+            self.session = lt.session(params)
+        else:
+            self.session = lt.session(settings_pack, flags=0)
 
         # Enable libtorrent extensions
         # Allows peers to download the metadata from the swarm directly
@@ -302,7 +306,9 @@ class Core(component.Component):
             log.info('Saving the %s at: %s', filename, filepath)
             try:
                 with open(filepath_tmp, 'wb') as _file:
-                    _file.write(lt.bencode(self.session.save_state()))
+                    _file.write(
+                        lt.write_session_params_buf(self.session.session_state())
+                    )
                     _file.flush()
                     os.fsync(_file.fileno())
                 shutil.move(filepath_tmp, filepath)
@@ -312,12 +318,8 @@ class Core(component.Component):
                     log.info('Restoring backup of %s from: %s', filename, filepath_bak)
                     shutil.move(filepath_bak, filepath)
 
-    def _load_session_state(self) -> dict:
-        """Loads the libtorrent session state
-
-        Returns:
-            A libtorrent sesion state, empty dict if unable to load it.
-        """
+    def _load_session_state(self):
+        """Load saved libtorrent session parameters, if available."""
         filename = 'session.state'
         filepath = get_config_dir(filename)
         filepath_bak = filepath + '.bak'
@@ -326,12 +328,14 @@ class Core(component.Component):
             log.debug('Opening %s for load: %s', filename, _filepath)
             try:
                 with open(_filepath, 'rb') as _file:
-                    state = lt.bdecode(_file.read())
-            except (OSError, EOFError, RuntimeError) as ex:
+                    state = lt.read_session_params(_file.read())
+            except (OSError, EOFError, RuntimeError, ValueError) as ex:
                 log.warning('Unable to load %s: %s', _filepath, ex)
             else:
                 log.info('Successfully loaded %s: %s', filename, _filepath)
-                self.session.load_state(state)
+                return state
+
+        return None
 
     def _on_alert_session_stats(self, alert):
         """The handler for libtorrent session stats alert"""
