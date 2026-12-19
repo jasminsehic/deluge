@@ -7,7 +7,6 @@ import base64
 import os
 from base64 import b64encode
 from hashlib import sha1 as sha
-
 from unittest import mock
 
 import pytest
@@ -394,9 +393,10 @@ class TestCore(BaseTestCase):
     def test_webtorrent_stun_server_supported(self):
         session = mock.Mock()
         session.get_settings.return_value = {'webtorrent_stun_server': ''}
-        with mock.patch.object(self.core, 'session', session), mock.patch.object(
-            self.core, 'apply_session_setting'
-        ) as apply_setting:
+        with (
+            mock.patch.object(self.core, 'session', session),
+            mock.patch.object(self.core, 'apply_session_setting') as apply_setting,
+        ):
             self.core.preferencesmanager._on_set_webtorrent_stun_server(
                 'webtorrent_stun_server', 'stun.example:3478'
             )
