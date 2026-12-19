@@ -50,10 +50,7 @@ class TestTorrentmanager(BaseTestCase):
     def test_build_magnet_params_with_wss_tracker(self):
         info_hash = '2dc5d0e71a66fe69649a640d39cb00a259704973'
         tracker = 'wss://tracker.example/announce'
-        magnet = (
-            f'magnet:?xt=urn:btih:{info_hash}'
-            f'&tr={quote_plus(tracker)}'
-        )
+        magnet = f'magnet:?xt=urn:btih:{info_hash}&tr={quote_plus(tracker)}'
         options = self.tm._build_torrent_options({'download_location': os.getcwd()})
         torrent_id, params = self.tm._build_torrent_params(
             magnet=magnet, options=options
