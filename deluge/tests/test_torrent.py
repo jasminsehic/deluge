@@ -384,8 +384,18 @@ class TestTorrent(BaseTestCase):
             ),
             config={'copy_torrent_file': False},
         )
-        with mock.patch(
-            'deluge.core.torrent.get_config_dir', return_value=str(tmp_path)
+        # Exercise the libtorrent 2.0 fallback even when the test suite is
+        # running against a newer libtorrent that has write_torrent_file().
+        legacy_lt = SimpleNamespace(
+            bdecode=lt.bdecode,
+            bencode=lt.bencode,
+            create_torrent=lt.create_torrent,
+        )
+        with (
+            mock.patch(
+                'deluge.core.torrent.get_config_dir', return_value=str(tmp_path)
+            ),
+            mock.patch('deluge.core.torrent.lt', legacy_lt),
         ):
             Torrent.write_torrentfile(torrent)
 
