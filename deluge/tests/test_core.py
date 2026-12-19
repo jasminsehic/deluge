@@ -390,9 +390,11 @@ class TestCore(BaseTestCase):
         assert val[1] == ('invalidid2', 'torrent_id invalidid2 not in session.')
 
     def test_webtorrent_stun_server_supported(self):
-        with mock.patch.object(
-            self.core.session, 'get_settings', return_value={'webtorrent_stun_server': ''}
-        ), mock.patch.object(self.core, 'apply_session_setting') as apply_setting:
+        session = mock.Mock()
+        session.get_settings.return_value = {'webtorrent_stun_server': ''}
+        with mock.patch.object(self.core, 'session', session), mock.patch.object(
+            self.core, 'apply_session_setting'
+        ) as apply_setting:
             self.core.preferencesmanager._on_set_webtorrent_stun_server(
                 'webtorrent_stun_server', 'stun.example:3478'
             )
@@ -401,7 +403,9 @@ class TestCore(BaseTestCase):
         )
 
     def test_webtorrent_stun_server_unsupported(self, caplog):
-        with mock.patch.object(self.core.session, 'get_settings', return_value={}), mock.patch.object(
+        session = mock.Mock()
+        session.get_settings.return_value = {}
+        with mock.patch.object(self.core, 'session', session), mock.patch.object(
             self.core, 'apply_session_setting'
         ) as apply_setting:
             self.core.preferencesmanager._on_set_webtorrent_stun_server(
