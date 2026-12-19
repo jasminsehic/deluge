@@ -389,14 +389,19 @@ class TestTorrent(BaseTestCase):
         ):
             Torrent.write_torrentfile(torrent)
 
-        saved = lt.load_torrent_file(str(state_dir / 'test-id.torrent'))
-        assert saved.trackers == [
-            'https://tracker0.example/announce',
-            'wss://tracker.example/announce',
+        with open(state_dir / 'test-id.torrent', 'rb') as torrent_file:
+            metainfo = lt.bdecode(torrent_file.read())
+
+        # Inspect the bencoded fields directly so this regression test also
+        # runs on libtorrent 2.0, where load_torrent_file() is unavailable.
+        assert metainfo[b'announce'] == b'https://tracker0.example/announce'
+        assert metainfo[b'announce-list'] == [
+            [b'https://tracker0.example/announce'],
+            [b'wss://tracker.example/announce'],
         ]
-        assert saved.tracker_tiers == [0, 1]
-        assert saved.url_seeds == ['https://seed.example/file']
-        assert saved.ti.info_hash() == atp.ti.info_hash()
+        assert metainfo[b'url-list'] == [b'https://seed.example/file']
+        saved_ti = lt.torrent_info(metainfo)
+        assert saved_ti.info_hash() == atp.ti.info_hash()
 
     def test_status_cache(self):
         atp = self.get_torrent_atp('test_torrent.file.torrent')
