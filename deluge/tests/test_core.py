@@ -389,6 +389,27 @@ class TestCore(BaseTestCase):
         assert val[0] == ('invalidid1', 'torrent_id invalidid1 not in session.')
         assert val[1] == ('invalidid2', 'torrent_id invalidid2 not in session.')
 
+    def test_webtorrent_stun_server_supported(self):
+        with mock.patch.object(
+            self.core.session, 'get_settings', return_value={'webtorrent_stun_server': ''}
+        ), mock.patch.object(self.core, 'apply_session_setting') as apply_setting:
+            self.core.preferencesmanager._on_set_webtorrent_stun_server(
+                'webtorrent_stun_server', 'stun.example:3478'
+            )
+        apply_setting.assert_called_once_with(
+            'webtorrent_stun_server', 'stun.example:3478'
+        )
+
+    def test_webtorrent_stun_server_unsupported(self, caplog):
+        with mock.patch.object(self.core.session, 'get_settings', return_value={}), mock.patch.object(
+            self.core, 'apply_session_setting'
+        ) as apply_setting:
+            self.core.preferencesmanager._on_set_webtorrent_stun_server(
+                'webtorrent_stun_server', 'stun.example:3478'
+            )
+        apply_setting.assert_not_called()
+        assert 'does not support WebTorrent setting' in caplog.text
+
     def test_get_session_status(self):
         status = self.core.get_session_status(
             ['net.recv_tracker_bytes', 'net.sent_tracker_bytes']
