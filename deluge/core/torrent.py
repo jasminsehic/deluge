@@ -1434,38 +1434,30 @@ class Torrent:
             trackers = self.handle.trackers()
             url_seeds = self.handle.url_seeds()
 
-            if hasattr(lt, 'write_torrent_file'):
-                atp = lt.add_torrent_params()
-                atp.ti = self.torrent_info
-                atp.trackers = [tracker['url'] for tracker in trackers]
-                atp.tracker_tiers = [tracker['tier'] for tracker in trackers]
-                atp.url_seeds = url_seeds
-                filedump = lt.bencode(lt.write_torrent_file(atp))
-            else:
-                # libtorrent 2.0 does not expose write_torrent_file(). Start
-                # with the original metainfo, then replace mutable tracker and
-                # web-seed fields with the current torrent-handle state.
-                metainfo = lt.bdecode(
-                    lt.bencode(lt.create_torrent(self.torrent_info).generate())
-                )
-                for key in (b'announce', b'announce-list', b'url-list'):
-                    metainfo.pop(key, None)
+            # Use the API available in both libtorrent 2.0 and 2.1.
+            # Start from the torrent's original metainfo, then replace the
+            # mutable tracker and web-seed fields with the current handle state.
+            metainfo = lt.bdecode(
+                lt.bencode(lt.create_torrent(self.torrent_info).generate())
+            )
+            for key in (b'announce', b'announce-list', b'url-list'):
+                metainfo.pop(key, None)
 
-                if trackers:
-                    tiers = {}
-                    for tracker in trackers:
-                        tiers.setdefault(tracker['tier'], []).append(
-                            tracker['url'].encode('utf-8')
-                        )
-                    metainfo[b'announce'] = trackers[0]['url'].encode('utf-8')
-                    metainfo[b'announce-list'] = [tiers[tier] for tier in sorted(tiers)]
+            if trackers:
+                tiers = {}
+                for tracker in trackers:
+                    tiers.setdefault(tracker['tier'], []).append(
+                        tracker['url'].encode('utf-8')
+                    )
+                metainfo[b'announce'] = trackers[0]['url'].encode('utf-8')
+                metainfo[b'announce-list'] = [tiers[tier] for tier in sorted(tiers)]
 
-                if url_seeds:
-                    metainfo[b'url-list'] = [
-                        url.encode('utf-8') for url in sorted(url_seeds)
-                    ]
+            if url_seeds:
+                metainfo[b'url-list'] = [
+                    url.encode('utf-8') for url in sorted(url_seeds)
+                ]
 
-                filedump = lt.bencode(metainfo)
+            filedump = lt.bencode(metainfo)
 
         write_file(filepath, filedump)
 
