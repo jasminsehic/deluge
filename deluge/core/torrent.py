@@ -1458,9 +1458,7 @@ class Torrent:
                             tracker['url'].encode('utf-8')
                         )
                     metainfo[b'announce'] = trackers[0]['url'].encode('utf-8')
-                    metainfo[b'announce-list'] = [
-                        tiers[tier] for tier in sorted(tiers)
-                    ]
+                    metainfo[b'announce-list'] = [tiers[tier] for tier in sorted(tiers)]
 
                 if url_seeds:
                     metainfo[b'url-list'] = [
